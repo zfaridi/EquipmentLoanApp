@@ -7,7 +7,7 @@ import 'package:battery_plus/battery_plus.dart';
 class NewLoan extends StatefulWidget {
   final List<User> users;
   final String itemName;
-  final void Function(String userId) onBorrow;
+  final void Function(String userId, File? photo) onBorrow;
 
   const NewLoan({
     super.key,
@@ -126,7 +126,7 @@ class _NewLoanState extends State<NewLoan> {
       return;
     }
 
-    widget.onBorrow(_selectedUserId!);
+    widget.onBorrow(_selectedUserId!, _selectedPhoto); //calling the callback
 
     Navigator.pop(context);
   }

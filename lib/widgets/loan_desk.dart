@@ -9,6 +9,9 @@ import 'package:equipment_loan_v1_starter_app/widgets/users/new_user.dart';
 import 'package:equipment_loan_v1_starter_app/hive_functions/user_load_save.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/loans/new_loan.dart';
 import 'package:material_ui/material_ui.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 var equipment = <String, String>{
   'ACM-01': 'Action Camera',
@@ -227,8 +230,8 @@ class _LoanDeskState extends State<LoanDesk> {
     }
   }
 
-  Future<void> borrow(String itemId, String userId) async {
-    if (saving || isOnLoan(itemId)) return;
+  Future<void> borrow(String itemId, String userId, File? photo) async {
+    if (!storageReady || saving || isOnLoan(itemId)) return;
 
     if (!users.any((user) => user.userId == userId)) return;
 
@@ -243,6 +246,31 @@ class _LoanDeskState extends State<LoanDesk> {
       return;
     }
 
+    String? photoPath;
+
+    if (photo != null){
+      setState (() => saving = true);
+
+      try {
+        photoPath = await savePhoto(photo);
+      } catch (e){
+        if(!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save the photograph.'),
+            ),
+        );
+        return;
+      } finally {
+        if (mounted) {
+          setState(() => saving = false);
+        }
+      }
+    }
+
+    if(!mounted) return;
+
     final borrowedDateTime = DateTime.now();
 
     final loan = Loan(
@@ -252,6 +280,7 @@ class _LoanDeskState extends State<LoanDesk> {
       dueDateTime: borrowedDateTime.add(
         const Duration(hours: 48),
       ),
+      photoPath: photoPath,
     );
     await save([...loans, loan]);
   }
@@ -272,8 +301,8 @@ class _LoanDeskState extends State<LoanDesk> {
       builder: (ctx) => NewLoan(
         users: users,
         itemName: equipment[itemId] ?? itemId,
-        onBorrow: (userId) {
-          borrow(itemId, userId);
+        onBorrow: (userId, photo) {
+          borrow(itemId, userId, photo);
         },
       ),
     );
@@ -290,6 +319,16 @@ class _LoanDeskState extends State<LoanDesk> {
 
   int getActiveLoanCount(String userId) {
     return loans.where((loan) => loan.userId == userId).length; //filters finds and counts loans belonging to the selected user
+  }
+
+  Future<String> savePhoto(File photo) async {
+    final directory = await getApplicationDocumentsDirectory(); //retrieves app storage directory
+
+    final fileName = '${const Uuid().v4()}.jpg';
+
+    await photo.copy('${directory.path}/$fileName'); //copies photo into storage
+
+    return fileName;
   }
 
   @override
