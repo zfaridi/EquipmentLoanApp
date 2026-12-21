@@ -5,6 +5,7 @@ import 'package:equipment_loan_v1_starter_app/widgets/catalogue_list.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/loan_list.dart';
 import 'package:equipment_loan_v1_starter_app/model/user.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/user_list.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/new_user.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -55,6 +56,22 @@ class _LoanDeskState extends State<LoanDesk> {
       userType: 'Lecturer',
     ),
   ];
+
+  void _addUser(User user) {
+    setState(() {
+      users.add(user);
+    });
+  }
+
+  void openAddUserOverlay() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => NewUser(
+        onAddUser: _addUser,
+      ),
+    );
+  }
 
   void changeScreen(int selectedScreen) {
     setState(() {
@@ -148,6 +165,15 @@ class _LoanDeskState extends State<LoanDesk> {
       appBar: AppBar(
         title: Text(titles[screen]),
         centerTitle: true,
+
+        actions: [
+          if (screen == 2)
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: 'Add User',
+              onPressed: openAddUserOverlay,
+            ),
+        ],
       ),
 
       drawer: NavMenu(
