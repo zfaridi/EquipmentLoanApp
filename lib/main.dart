@@ -1,6 +1,7 @@
 import 'package:equipment_loan_v1_starter_app/widgets/loan_desk.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:equipment_loan_v1_starter_app/notifications/notification_service.dart';
 
 
 Future<void> main() async {
@@ -9,6 +10,8 @@ Future<void> main() async {
   await Hive.initFlutter(); //initialise hive db storage
   await Hive.openBox('users'); //open or create storage for users
   await Hive.openBox('loans'); 
+
+  await NotificationService.initialise();
 
   runApp(const MainApp());
 }

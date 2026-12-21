@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:equipment_loan_v1_starter_app/notifications/notification_service.dart';
 
 var equipment = <String, String>{
   'ACM-01': 'Action Camera',
@@ -201,28 +202,30 @@ class _LoanDeskState extends State<LoanDesk> {
     }
   }
 
-  Future<void> save(List<Loan> updated) async {
-    if (!storageReady || saving) return;
+  Future<bool> save(List<Loan> updated) async {
+    if (!storageReady || saving) return false;
 
     setState(() => saving = true);
 
     try {
-      await loanLoadSave!.save(updated);
+      await loanLoadSave.save(updated);
 
-      if (!mounted) return;
-
-      setState(() {
-        loans = updated;
-      });
-
+      if (mounted){
+        setState(() {
+          loans = updated;
+        });
+      }
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save the change. Try Again'),
+            ),
+        );
+      }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not save the change. Try again.'),
-        ),
-      );
+      return false;
     } finally {
       if (mounted) {
         setState(() => saving = false);
@@ -282,7 +285,45 @@ class _LoanDeskState extends State<LoanDesk> {
       ),
       photoPath: photoPath,
     );
-    await save([...loans, loan]);
+    final saved = await save([...loans, loan]);
+
+    if (!saved) return;
+
+    try {
+      final allowed = await NotificationService.requestPermissions();
+
+      if (!allowed) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Loan saved, but reminder permissions were denied.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (!mounted || !loans.any((entry) => entry.loanId == loan.loanId)) {
+        return;
+      }
+
+      await NotificationService.scheduleReminder(
+        loan,
+        equipment[itemId] ?? itemId,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Loan saved, but the reminder could not be scheduled.',
+          ),
+        ),
+      );
+    }
   }
 
   void openNewLoanOverlay(String itemId) {
@@ -312,9 +353,28 @@ class _LoanDeskState extends State<LoanDesk> {
 
   Future<void> returnLoan(Loan loan) async {
     if (saving) return;
-    await save(
-      loans.where((entry) => entry.itemId != loan.itemId).toList(),
+
+    final saved = await save(
+      loans.where(
+        (entry) => entry.loanId != loan.loanId,
+      ).toList(),
     );
+
+    if (!saved) return;
+
+    try {
+      await NotificationService.cancelReminder(loan);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Equipment returned, but the reminder could not be cancelled.',
+          ),
+        ),
+      );
+    }
   }
 
   int getActiveLoanCount(String userId) {
