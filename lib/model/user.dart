@@ -1,6 +1,6 @@
 import 'package:uuid/uuid.dart';
 
-final _uuid = const Uuid();
+final _uuid = const Uuid(); //automatically geenrate a unique id for each record
 
 class User {
   final String userId;
@@ -22,7 +22,7 @@ class User {
     required this.lastName,
     required this.email,
     required this.userType,
-  }) : userId = _uuid.v4();
+  }) : userId = _uuid.v4(); //assigns unique id
 
   String get fullName {
     return '$firstName $lastName';

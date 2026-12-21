@@ -3,6 +3,8 @@ import 'package:equipment_loan_v1_starter_app/model/loan.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/nav_menu.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/catalogue_list.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/loan_list.dart';
+import 'package:equipment_loan_v1_starter_app/model/user.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/user_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -38,6 +40,21 @@ class _LoanDeskState extends State<LoanDesk> {
   JSONLoadSave? jsonLoadSave;
   bool saving = false;
   List<Loan> loans = [];
+
+  List<User> users = [
+    User(
+      firstName: 'Sarah',
+      lastName: 'Borg',
+      email: 'sarah@example.com',
+      userType: 'Student',
+    ),
+    User(
+      firstName: 'John',
+      lastName: 'Vella',
+      email: 'john@example.com',
+      userType: 'Lecturer',
+    ),
+  ];
 
   void changeScreen(int selectedScreen) {
     setState(() {
@@ -155,7 +172,7 @@ class _LoanDeskState extends State<LoanDesk> {
                 saving: saving,
                 onReturn: returnLoan,
               )
-              : const Center(child: Text('Users')),
+              : UserList(users: users),
     );
   }
 }
