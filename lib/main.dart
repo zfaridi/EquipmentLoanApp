@@ -15,26 +15,59 @@ void main() {
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
+
+   @override
+      State<MainApp> createState() {
+        return _MainAppState();
+      }
+}
+
+class _MainAppState extends State<MainApp> {
+  ThemeMode themeMode = ThemeMode.dark;
+
+  void changeTheme(ThemeMode mode) {
+    setState(() {
+      themeMode = mode;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'MCAST Equipment Loan Administration',
       debugShowCheckedModeBanner: false,
+
       theme: ThemeData(
         colorSchemeSeed: Colors.deepPurple,
-        brightness:
-            Brightness.dark, // dark theme base on the colour seed deepPurple
+        brightness: Brightness.light, // light theme base on the colour seed deepPurple
       ),
-      home: LoanDesk(),
+
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.deepPurple,
+        brightness: Brightness.dark,
+      ),
+
+      themeMode: themeMode,
+       
+      home: LoanDesk(
+        themeMode: themeMode,
+        changeTheme: changeTheme,
+      ),
     );
   }
 }
 
 class LoanDesk extends StatefulWidget {
-  const LoanDesk({super.key});
+  final ThemeMode themeMode;
+  final Function(ThemeMode) changeTheme;
+
+  const LoanDesk({
+    super.key,
+    required this.themeMode,
+    required this.changeTheme,
+    });
 
   @override
   State<LoanDesk> createState() {
@@ -250,6 +283,57 @@ class _LoanDeskState extends State<LoanDesk> {
                   Navigator.pop(context);
                 },
               ),
+              const Spacer(),
+
+              const Divider(),
+
+              const SizedBox(height: 12),
+
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Theme'),
+              ),
+
+              const SizedBox(height: 10),
+
+              DropdownButtonFormField<ThemeMode>(
+                initialValue: widget.themeMode,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                ),
+
+                items: const [
+                  DropdownMenuItem(
+                    value: ThemeMode.light,
+                    child: Row(
+                      children: [
+                        Icon(Icons.light_mode_outlined),
+                        SizedBox(width: 10),
+                        Text('Light'),
+                      ],
+                    ),
+                  ),
+
+                  DropdownMenuItem(
+                    value: ThemeMode.dark,
+                    child: Row(
+                      children: [
+                        Icon(Icons.dark_mode_outlined),
+                        SizedBox(width: 10),
+                        Text('Dark'),
+                      ],
+                    ),
+                  ),
+                ],
+
+                onChanged: (value) {
+                  if (value != null) {
+                    widget.changeTheme(value);
+                  }
+                },
+              ),
+
+              const SizedBox(height: 12),
             ],
           ),
         ),
