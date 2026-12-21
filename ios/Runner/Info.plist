@@ -66,5 +66,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Capture equipment condition before borrowing.</string>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Access equipment condition photographs.</string>
 </dict>
 </plist>
