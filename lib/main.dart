@@ -8,6 +8,7 @@ Future<void> main() async {
 
   await Hive.initFlutter(); //initialise hive db storage
   await Hive.openBox('users'); //open or create storage for users
+  await Hive.openBox('loans'); 
 
   runApp(const MainApp());
 }

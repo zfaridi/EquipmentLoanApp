@@ -1,4 +1,4 @@
-import 'package:equipment_loan_v1_starter_app/json_functions/json_load_save.dart';
+import 'package:equipment_loan_v1_starter_app/hive_functions/loan_load_save.dart';
 import 'package:equipment_loan_v1_starter_app/model/loan.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/nav_menu.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/catalogue/catalogue_list.dart';
@@ -40,7 +40,8 @@ class _LoanDeskState extends State<LoanDesk> {
   var largeCatalogue = true;
 
   int screen = 0;
-  JSONLoadSave? jsonLoadSave;
+  final LoanLoadSave loanLoadSave = LoanLoadSave();
+  bool storageReady = false;
   bool saving = false;
   List<Loan> loans = [];
 
@@ -69,6 +70,8 @@ class _LoanDeskState extends State<LoanDesk> {
   }
 
   void _deleteUser(User user) {
+    if (!storageReady || saving) return;
+
     if (getActiveLoanCount(user.userId) > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -175,29 +178,33 @@ class _LoanDeskState extends State<LoanDesk> {
 
   Future<void> load() async {
     try {
-      final openedJSON = await JSONLoadSave.open();
-      final savedLoans = await openedJSON.read();
-      if (!mounted) return;
-      setState(() {
-        jsonLoadSave = openedJSON;
-        print(savedLoans);
-        loans = savedLoans;
-      });
-    } catch (e) {
-      print('Error saving loans: $e');
+      await loanLoadSave.migrateFromJson();
+      final savedLoans = loanLoadSave.read();
 
       if (!mounted) return;
-      //setState(() => loadError = 'Could not open saved loans.');
+
+      setState(() {
+        loans = savedLoans;
+        storageReady = true;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not load saved loans.'),
+      ),
+    );
     }
   }
 
   Future<void> save(List<Loan> updated) async {
-    if (jsonLoadSave == null || saving) return;
+    if (!storageReady || saving) return;
 
     setState(() => saving = true);
 
     try {
-      await jsonLoadSave!.write(updated);
+      await loanLoadSave!.save(updated);
 
       if (!mounted) return;
 
@@ -205,14 +212,13 @@ class _LoanDeskState extends State<LoanDesk> {
         loans = updated;
       });
 
-      print('Successfully saved ${loans.length} loans');
     } catch (e) {
-      print('Error saving loans: $e');
-
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save the change. Try again.')),
+        const SnackBar(
+          content: Text('Could not save the change. Try again.'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -277,7 +283,9 @@ class _LoanDeskState extends State<LoanDesk> {
 
   Future<void> returnLoan(Loan loan) async {
     if (saving) return;
-    await save(loans.where((entry) => entry.itemId != loan.itemId).toList());
+    await save(
+      loans.where((entry) => entry.itemId != loan.itemId).toList(),
+    );
   }
 
   int getActiveLoanCount(String userId) {
@@ -315,7 +323,7 @@ class _LoanDeskState extends State<LoanDesk> {
             equipment: equipment,
             isOnLoan: isOnLoan,
             saving: saving,
-            storageReady: jsonLoadSave != null,
+            storageReady: storageReady,
             onBorrow: openNewLoanOverlay,
           )
           : screen == 1
