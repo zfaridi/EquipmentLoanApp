@@ -1,6 +1,7 @@
 import 'package:equipment_loan_v1_starter_app/json_functions/json_load_save.dart';
 import 'package:equipment_loan_v1_starter_app/model/loan.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/nav_menu.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/catalogue_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -121,35 +122,6 @@ class _LoanDeskState extends State<LoanDesk> {
     await save(loans.where((entry) => entry.itemId != loan.itemId).toList());
   }
 
-  Widget buildCatalogue() {
-    // Convert the map entries to a list once before building
-    final entries = equipment.entries.toList();
-
-    return ListView.builder(
-      padding: EdgeInsets.all(12),
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        var item = entries[index];
-        return Card(
-          child: ListTile(
-            title: Text(item.value),
-
-            subtitle: Text(
-              '${item.key} · ${isOnLoan(item.key) ? 'On loan' : 'Available'}',
-            ),
-
-            trailing: TextButton(
-              onPressed: saving || jsonLoadSave == null || isOnLoan(item.key)
-                  ? null
-                  : () => borrow(item.key),
-              child: const Text('Borrow'),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Widget buildLoans() {
     // Convert the map entries to a list once before building
 
@@ -191,7 +163,13 @@ class _LoanDeskState extends State<LoanDesk> {
       ),
 
       body: screen == 0
-          ? buildCatalogue()
+          ? CatalogueList(
+            equipment: equipment,
+            isOnLoan: isOnLoan,
+            saving: saving,
+            storageReady: jsonLoadSave != null,
+            onBorrow: borrow,
+          )
           : screen == 1
               ? buildLoans()
               : const Center(child: Text('Users')),
