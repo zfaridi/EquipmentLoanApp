@@ -2,6 +2,7 @@ import 'package:equipment_loan_v1_starter_app/json_functions/json_load_save.dart
 import 'package:equipment_loan_v1_starter_app/model/loan.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/nav_menu.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/catalogue_list.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/loan_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -122,32 +123,9 @@ class _LoanDeskState extends State<LoanDesk> {
     await save(loans.where((entry) => entry.itemId != loan.itemId).toList());
   }
 
-  Widget buildLoans() {
-    // Convert the map entries to a list once before building
-
-    if (loans.isEmpty) return const Center(child: Text('No active loans'));
-    return ListView.builder(
-      itemCount: loans.length,
-      padding: const EdgeInsets.all(12),
-      itemBuilder: (context, index) {
-        var loan = loans[index];
-        return Card(
-          child: ListTile(
-            title: Text(equipment[loan.itemId] ?? loan.itemId),
-            subtitle: Text('Due ${formatDueTime(loan.dueDateTime)}'),
-            trailing: TextButton(
-              onPressed: saving ? null : () => returnLoan(loan),
-              child: const Text('Return'),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final titles = ['Catalogue · Version 2', 'Loans', 'Users'];
+    final titles = ['Catalogue', 'Loans', 'Users'];
 
     return Scaffold(
       appBar: AppBar(
@@ -171,15 +149,13 @@ class _LoanDeskState extends State<LoanDesk> {
             onBorrow: borrow,
           )
           : screen == 1
-              ? buildLoans()
+              ? LoanList(
+                loans: loans,
+                equipment: equipment,
+                saving: saving,
+                onReturn: returnLoan,
+              )
               : const Center(child: Text('Users')),
     );
-  }
-
-  String formatDueTime(DateTime dt) {
-    final formats = MaterialLocalizations.of(context);
-    final date = formats.formatMediumDate(dt);
-    final time = formats.formatTimeOfDay(TimeOfDay.fromDateTime(dt));
-    return '$date at $time';
   }
 }
