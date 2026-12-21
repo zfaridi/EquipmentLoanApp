@@ -296,6 +296,7 @@ class _LoanDeskState extends State<LoanDesk> {
               ? LoanList(
                 loans: loans,
                 equipment: equipment,
+                users: users,
                 saving: saving,
                 onReturn: returnLoan,
               )

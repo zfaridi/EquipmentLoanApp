@@ -28,7 +28,7 @@ class _NewLoanState extends State<NewLoan> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Invalid Input'),
-          content: const Text('Please select a borrower.'),
+          content: const Text('Please select a user.'),
           actions: [
             TextButton(
               onPressed: () {
@@ -69,7 +69,7 @@ class _NewLoanState extends State<NewLoan> {
 
           DropdownButton<String>(
             value: _selectedUserId,
-            hint: const Text('Select Borrower'),
+            hint: const Text('Select User'),
             isExpanded: true,
 
             items: widget.users.map((user) {
