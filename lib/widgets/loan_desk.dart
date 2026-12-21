@@ -69,6 +69,17 @@ class _LoanDeskState extends State<LoanDesk> {
   }
 
   void _deleteUser(User user) {
+    if (getActiveLoanCount(user.userId) > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Cannot delete a user with active loans.',
+          ),
+        ),
+      );
+      return;
+    }
+
     showDialog( //open confirmation dialog
       context: context,
       builder: (ctx) => AlertDialog(
@@ -215,6 +226,17 @@ class _LoanDeskState extends State<LoanDesk> {
 
     if (!users.any((user) => user.userId == userId)) return;
 
+    if (getActiveLoanCount(userId) >= 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This user has reached the maximum of 2 active loans.',
+          ),
+        ),
+      );
+      return;
+    }
+
     final borrowedDateTime = DateTime.now();
 
     final loan = Loan(
@@ -256,6 +278,10 @@ class _LoanDeskState extends State<LoanDesk> {
   Future<void> returnLoan(Loan loan) async {
     if (saving) return;
     await save(loans.where((entry) => entry.itemId != loan.itemId).toList());
+  }
+
+  int getActiveLoanCount(String userId) {
+    return loans.where((loan) => loan.userId == userId).length; //filters finds and counts loans belonging to the selected user
   }
 
   @override
