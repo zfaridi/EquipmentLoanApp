@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 class UserItem extends StatelessWidget {
   final User user;
+  final void Function(User user) onEditUser;
 
   const UserItem({
     super.key,
     required this.user,
+    required this.onEditUser,
   });
 
   @override
@@ -22,6 +24,14 @@ class UserItem extends StatelessWidget {
         ),
 
         isThreeLine: true, //allows the card to acommodate the name, email and user type
+
+        trailing: IconButton(
+          icon: const Icon(Icons.edit),
+          tooltip: 'Edit User',
+          onPressed: () {
+            onEditUser(user); //Edit Callback
+          },
+        ),
       ),
     );
   }

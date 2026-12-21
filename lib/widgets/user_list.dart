@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 class UserList extends StatelessWidget {
   final List<User> users;
+  final void Function(User user) onEditUser;
 
   const UserList({
     super.key,
     required this.users,
+    required this.onEditUser,
   });
 
   @override
@@ -25,6 +27,7 @@ class UserList extends StatelessWidget {
       itemBuilder: (context, index) {
         return UserItem(
           user: users[index],
+          onEditUser: onEditUser,
         );
       },
     );

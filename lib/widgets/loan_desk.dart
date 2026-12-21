@@ -63,12 +63,36 @@ class _LoanDeskState extends State<LoanDesk> {
     });
   }
 
+  void _editUser(User updatedUser) {
+    final userPos = users.indexWhere( //find opsition of the user whose ID matched the updated users ID
+      (user) => user.userId == updatedUser.userId,
+    );
+
+    if (userPos == -1) return;
+
+    setState(() {
+      users[userPos] = updatedUser;
+    });
+  }
+
+  //Both functions open the same form but pass different callback functions (one is adding a user and one is editing a user)
   void openAddUserOverlay() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => NewUser(
-        onAddUser: _addUser,
+        onSaveUser: _addUser,
+      ),
+    );
+  }
+
+  void openEditUserOverlay(User user) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => NewUser(
+        user: user,
+        onSaveUser: _editUser,
       ),
     );
   }
@@ -198,7 +222,10 @@ class _LoanDeskState extends State<LoanDesk> {
                 saving: saving,
                 onReturn: returnLoan,
               )
-              : UserList(users: users),
+              : UserList(
+                users: users,
+                onEditUser: openEditUserOverlay,
+                ),
     );
   }
 }
