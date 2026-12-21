@@ -181,24 +181,99 @@ class _LoanDeskState extends State<LoanDesk> {
     );
   }
 
+  Widget buildDrawer() {
+    return Drawer(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              ListTile(
+                title: const Text(
+                  'Menu',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                trailing: IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              ListTile(
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: const Text('Catalogue'),
+                selected: screen == 0,
+                selectedTileColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                shape: const StadiumBorder(),
+                onTap: () {
+                  setState(() {
+                    screen = 0;
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.swap_horiz),
+                title: const Text('Loans'),
+                selected: screen == 1,
+                selectedTileColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                shape: const StadiumBorder(),
+                onTap: () {
+                  setState(() {
+                    screen = 1;
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.people_outline),
+                title: const Text('Users'),
+                selected: screen == 2,
+                selectedTileColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                shape: const StadiumBorder(),
+                onTap: () {
+                  setState(() {
+                    screen = 2;
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final title = screen == 0 ? 'Catalogue' : 'Loans';
-    return Scaffold(
-      appBar: AppBar(title: Text('$title · Version 1')),
-      body: screen == 0 ? buildCatalogue() : buildLoans(),
+    final titles = ['Catalogue · Version 2', 'Loans', 'Users'];
 
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: screen,
-        onDestinationSelected: (value) => setState(() => screen = value),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.inventory_2),
-            label: 'Catalogue',
-          ),
-          NavigationDestination(icon: Icon(Icons.schedule), label: 'Loans'),
-        ],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(titles[screen]),
+        centerTitle: true,
       ),
+
+      drawer: buildDrawer(),
+
+      body: screen == 0
+          ? buildCatalogue()
+          : screen == 1
+              ? buildLoans()
+              : const Center(child: Text('Users')),
     );
   }
 
