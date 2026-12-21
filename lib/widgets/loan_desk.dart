@@ -7,6 +7,7 @@ import 'package:equipment_loan_v1_starter_app/model/user.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/users/user_list.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/users/new_user.dart';
 import 'package:equipment_loan_v1_starter_app/hive_functions/user_load_save.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/loans/new_loan.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -209,15 +210,45 @@ class _LoanDeskState extends State<LoanDesk> {
     }
   }
 
-  Future<void> borrow(String itemId) async {
-    // if (saving || isOnLoan(itemId)) return;
+  Future<void> borrow(String itemId, String userId) async {
+    if (saving || isOnLoan(itemId)) return;
+
+    if (!users.any((user) => user.userId == userId)) return;
+
     final borrowedDateTime = DateTime.now();
+
     final loan = Loan(
       itemId: itemId,
+      userId: userId,
       borrowedDateTime: borrowedDateTime,
-      dueDateTime: borrowedDateTime.add(const Duration(hours: 48)),
+      dueDateTime: borrowedDateTime.add(
+        const Duration(hours: 48),
+      ),
     );
     await save([...loans, loan]);
+  }
+
+  void openNewLoanOverlay(String itemId) {
+    if (users.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please register a user first.'),
+        ),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => NewLoan(
+        users: users,
+        itemName: equipment[itemId] ?? itemId,
+        onBorrow: (userId) {
+          borrow(itemId, userId);
+        },
+      ),
+    );
   }
 
   bool isOnLoan(String itemId) => loans.any((loan) => loan.itemId == itemId);
@@ -259,7 +290,7 @@ class _LoanDeskState extends State<LoanDesk> {
             isOnLoan: isOnLoan,
             saving: saving,
             storageReady: jsonLoadSave != null,
-            onBorrow: borrow,
+            onBorrow: openNewLoanOverlay,
           )
           : screen == 1
               ? LoanList(
