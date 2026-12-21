@@ -75,6 +75,44 @@ class _LoanDeskState extends State<LoanDesk> {
     });
   }
 
+  void _deleteUser(User user) {
+    showDialog( //open confirmation dialog
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete User'),
+
+        content: Text(
+          'Are you sure you want to delete ${user.fullName}?',
+        ),
+
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+            },
+            child: const Text('Cancel'),
+          ),
+
+          TextButton(
+            onPressed: () {
+              setState(() {
+                users.remove(user);
+              });
+
+              Navigator.pop(ctx); //closes the dialog
+            },
+            child: Text(
+              'Delete',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   //Both functions open the same form but pass different callback functions (one is adding a user and one is editing a user)
   void openAddUserOverlay() {
     showModalBottomSheet(
@@ -225,6 +263,7 @@ class _LoanDeskState extends State<LoanDesk> {
               : UserList(
                 users: users,
                 onEditUser: openEditUserOverlay,
+                onDeleteUser: _deleteUser,
                 ),
     );
   }
