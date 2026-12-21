@@ -6,6 +6,7 @@ import 'package:equipment_loan_v1_starter_app/widgets/loans/loan_list.dart';
 import 'package:equipment_loan_v1_starter_app/model/user.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/users/user_list.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/users/new_user.dart';
+import 'package:equipment_loan_v1_starter_app/hive_functions/user_load_save.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{
@@ -42,37 +43,28 @@ class _LoanDeskState extends State<LoanDesk> {
   bool saving = false;
   List<Loan> loans = [];
 
-  List<User> users = [
-    User(
-      firstName: 'Sarah',
-      lastName: 'Borg',
-      email: 'sarah@example.com',
-      userType: 'Student',
-    ),
-    User(
-      firstName: 'John',
-      lastName: 'Vella',
-      email: 'john@example.com',
-      userType: 'Lecturer',
-    ),
-  ];
+  List<User> users = [];
 
-  void _addUser(User user) {
-    setState(() {
-      users.add(user);
-    });
-  }
+  final UserLoadSave userLoadSave = UserLoadSave();
 
-  void _editUser(User updatedUser) {
-    final userPos = users.indexWhere( //find opsition of the user whose ID matched the updated users ID
-      (user) => user.userId == updatedUser.userId,
-    );
+  Future<void> _saveUser(User user) async {
+    try {
+      await userLoadSave.save(user); //calls save from user_load_save.dart
 
-    if (userPos == -1) return;
+      if (!mounted) return; //checks if widget is still part of widget tree
 
-    setState(() {
-      users[userPos] = updatedUser;
-    });
+      setState(() {
+        users = userLoadSave.read();
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save user.'),
+        ),
+      );
+    }
   }
 
   void _deleteUser(User user) {
@@ -94,12 +86,26 @@ class _LoanDeskState extends State<LoanDesk> {
           ),
 
           TextButton(
-            onPressed: () {
-              setState(() {
-                users.remove(user);
-              });
+            onPressed: () async {
+              Navigator.pop(ctx);
 
-              Navigator.pop(ctx); //closes the dialog
+              try {
+                await userLoadSave.delete(user); //calls delete fun from user_load_save.dart
+
+                if (!mounted) return;
+
+                setState(() {
+                  users = userLoadSave.read();
+                });
+              } catch (e) {
+                if (!mounted) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Could not delete user.'),
+                  ),
+                );
+              }
             },
             child: Text(
               'Delete',
@@ -119,7 +125,7 @@ class _LoanDeskState extends State<LoanDesk> {
       context: context,
       isScrollControlled: true,
       builder: (context) => NewUser(
-        onSaveUser: _addUser,
+        onSaveUser: _saveUser,
       ),
     );
   }
@@ -130,7 +136,7 @@ class _LoanDeskState extends State<LoanDesk> {
       isScrollControlled: true,
       builder: (ctx) => NewUser(
         user: user,
-        onSaveUser: _editUser,
+        onSaveUser: _saveUser,
       ),
     );
   }
@@ -145,6 +151,8 @@ class _LoanDeskState extends State<LoanDesk> {
   void initState() {
     super.initState();
     load();
+
+    users = userLoadSave.read();
 
     if (largeCatalogue) {
       equipment.addAll({

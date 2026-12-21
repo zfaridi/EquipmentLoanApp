@@ -27,4 +27,24 @@ class User {
   String get fullName {
     return '$firstName $lastName';
   }
+
+  factory User.fromMap(Map<dynamic, dynamic> map) { //converts stored data back into user object
+    return User.load( //preserves original UUID
+      userId: map['userId'] as String,
+      firstName: map['firstName'] as String,
+      lastName: map['lastName'] as String,
+      email: map['email'] as String,
+      userType: map['userType'] as String,
+    );
+  }
+
+  Map<String, String> toMap() { 
+    return {
+      'userId': userId,
+      'firstName': firstName,
+      'lastName': lastName,
+      'email': email,
+      'userType': userType,
+    };
+  }
 }

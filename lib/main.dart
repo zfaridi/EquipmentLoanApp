@@ -1,8 +1,14 @@
 import 'package:equipment_loan_v1_starter_app/widgets/loan_desk.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized(); 
+
+  await Hive.initFlutter(); //initialise hive db storage
+  await Hive.openBox('users'); //open or create storage for users
+
   runApp(const MainApp());
 }
 
