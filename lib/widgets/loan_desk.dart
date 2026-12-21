@@ -1,11 +1,11 @@
 import 'package:equipment_loan_v1_starter_app/json_functions/json_load_save.dart';
 import 'package:equipment_loan_v1_starter_app/model/loan.dart';
 import 'package:equipment_loan_v1_starter_app/widgets/nav_menu.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/catalogue_list.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/loan_list.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/catalogue/catalogue_list.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/loans/loan_list.dart';
 import 'package:equipment_loan_v1_starter_app/model/user.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/user_list.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/new_user.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/users/user_list.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/users/new_user.dart';
 import 'package:material_ui/material_ui.dart';
 
 var equipment = <String, String>{

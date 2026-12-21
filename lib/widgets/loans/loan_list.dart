@@ -1,5 +1,5 @@
 import 'package:equipment_loan_v1_starter_app/model/loan.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/loan_item.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/loans/loan_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoanList extends StatelessWidget {

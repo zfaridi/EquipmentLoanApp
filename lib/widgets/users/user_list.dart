@@ -1,5 +1,5 @@
 import 'package:equipment_loan_v1_starter_app/model/user.dart';
-import 'package:equipment_loan_v1_starter_app/widgets/user_item.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/users/user_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserList extends StatelessWidget {

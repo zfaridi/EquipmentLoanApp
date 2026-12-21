@@ -1,4 +1,4 @@
-import 'package:equipment_loan_v1_starter_app/widgets/catalogue_item.dart';
+import 'package:equipment_loan_v1_starter_app/widgets/catalogue/catalogue_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatalogueList extends StatelessWidget {
