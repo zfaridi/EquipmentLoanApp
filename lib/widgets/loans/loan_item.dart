@@ -81,7 +81,7 @@ class LoanItem extends StatelessWidget {
             if (loan.photoPath != null)
               IconButton(
                 icon: const Icon(Icons.image_outlined),
-                tooltip: 'View condition photo',
+                tooltip: 'View condition photo for $itemName',
                 onPressed: (){
                   showPhoto(context);
                 },
@@ -89,7 +89,7 @@ class LoanItem extends StatelessWidget {
         
             TextButton(
               onPressed: saving ? null : () => onReturn(loan),
-              child: const Text('Return'),
+              child: Text('Return', semanticsLabel: 'Return $itemName'),
             ),
           ],
         ),
