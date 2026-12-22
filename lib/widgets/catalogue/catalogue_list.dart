@@ -1,5 +1,6 @@
 import 'package:equipment_loan_v1_starter_app/widgets/catalogue/catalogue_item.dart';
 import 'package:material_ui/material_ui.dart';
+import 'dart:developer';
 
 class CatalogueList extends StatelessWidget {
   final Map<String, String> equipment;
@@ -19,7 +20,12 @@ class CatalogueList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entries = equipment.entries.toList();
+    final entries = Timeline.timeSync(
+      'Convert equipment to list',
+      () {
+        return equipment.entries.toList();
+      },
+    );
 
     return ListView.builder(
       padding: const EdgeInsets.all(12),

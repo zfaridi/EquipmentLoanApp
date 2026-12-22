@@ -41,7 +41,7 @@ class LoanDesk extends StatefulWidget {
 
 class _LoanDeskState extends State<LoanDesk> {
   //switch to generate 200 entries for profiling and testing
-  var largeCatalogue = true;
+  var largeCatalogue = false;
 
   int screen = 0;
   final LoanLoadSave loanLoadSave = LoanLoadSave();
