@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:equipment_loan_v1_starter_app/notifications/notification_service.dart';
+import 'package:equipment_loan_v1_starter_app/analytics/analytics_service.dart';
 
 var equipment = <String, String>{
   'ACM-01': 'Action Camera',
@@ -289,6 +290,8 @@ class _LoanDeskState extends State<LoanDesk> {
 
     if (!saved) return;
 
+    await AnalyticsService.equipmentBorrowed(itemId);
+
     try {
       final allowed = await NotificationService.requestPermissions();
 
@@ -361,6 +364,8 @@ class _LoanDeskState extends State<LoanDesk> {
     );
 
     if (!saved) return;
+
+    await AnalyticsService.equipmentReturned(loan.itemId); 
 
     try {
       await NotificationService.cancelReminder(loan);

@@ -2,6 +2,9 @@ import 'package:equipment_loan_v1_starter_app/widgets/loan_desk.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:equipment_loan_v1_starter_app/notifications/notification_service.dart';
+import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:equipment_loan_v1_starter_app/firebase_options.dart';
 
 
 Future<void> main() async {
@@ -12,6 +15,12 @@ Future<void> main() async {
   await Hive.openBox('loans'); 
 
   await NotificationService.initialise();
+
+  if (Platform.isAndroid) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
 
   runApp(const MainApp());
 }

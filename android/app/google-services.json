@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "33056102628",
+    "project_id": "equipmentloanapp-d5caf",
+    "storage_bucket": "equipmentloanapp-d5caf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33056102628:android:cbce4366e14ab400d6b4f1",
+        "android_client_info": {
+          "package_name": "com.example.equipment_loan_v1_starter_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDF5uPCYkQhRX9msEOQeILUenPuZJSyqXY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
