@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'dart:developer';
 
 class AnalyticsService {
 
@@ -14,7 +15,7 @@ class AnalyticsService {
         },
       );
     } catch (e) {
-      print('Error recording borrowing event: $e');
+      log('Error recording borrowing event: $e');
     }
   }
 
@@ -29,7 +30,7 @@ class AnalyticsService {
         },
       );
     } catch (e) {
-      print('Error recording return event: $e');
+      log('Error recording return event: $e');
     }
   }
 }

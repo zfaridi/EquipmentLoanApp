@@ -51,6 +51,29 @@ class _NewUserState extends State<NewUser> {
       r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
     ).hasMatch(email);
 
+    if (_firstNameController.text.trim().isEmpty ||
+      _lastNameController.text.trim().isEmpty ||
+      !emailValid) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Invalid Input'),
+        content: const Text(
+          'Please enter a first name, last name and valid email address.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
+
     final User user;
 
     if (widget.user == null) {

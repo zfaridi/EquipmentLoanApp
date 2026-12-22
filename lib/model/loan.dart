@@ -64,6 +64,6 @@ class Loan {
     'userId': userId,
     'borrowedDateTime': borrowedDateTime.toString(),
     'dueDateTime': dueDateTime.toString(),
-    if (photoPath != null) 'photoPath': photoPath!,
+    'photoPath': ?photoPath,
   };
 }
